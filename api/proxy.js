@@ -1,30 +1,25 @@
-export const config = { runtime: 'edge' };
-
-export default async function handler(req) {
-  const corsHeaders = {
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-  };
+export default async function handler(req, res) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
 
   if (req.method === 'OPTIONS') {
-    return new Response(null, { status: 204, headers: corsHeaders });
+    return res.status(200).end();
   }
 
-  const response = await fetch('https://vercel.sh', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': req.headers.get('Authorization') || '',
-    },
-    body: req.body,
-  });
+  try {
+    const response = await fetch('https://vercel.sh', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': req.headers.authorization || '',
+      },
+      body: JSON.stringify(req.body),
+    });
 
-  const headers = new Headers(response.headers);
-  Object.entries(corsHeaders).forEach(([k, v]) => headers.set(k, v));
-
-  return new Response(response.body, {
-    status: response.status,
-    headers,
-  });
+    const data = await response.text();
+    res.status(response.status).send(data);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
 }
