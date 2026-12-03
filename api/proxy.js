@@ -8,8 +8,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const response = await fetch('https://vercel.sh', {
-      method: 'POST',
+    const response = await fetch('https://vercel.shai-gateway.vercel.sh/v1/chat/completions'
       headers: {
         'Content-Type': 'application/json',
         'Authorization': req.headers.authorization || '',
